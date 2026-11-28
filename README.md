@@ -1183,6 +1183,14 @@ access to an entry, `listAccess`, `listAccessCandidates`, `grantAccess`, `revoke
 `leaveAccess`, and for translated fields, `languagesOf`, `inLanguage` and `withLanguage` —
 `readEntity({ …, languages: 'all' })` reads every language.
 
+A plain function answers as its hook does, not with the bare value: `readEntity()` answers
+`{ status, entity }`, `status` `'ready'` or `'absent'`, so read the entry from `.entity`:
+
+```js
+const { status, entity } = await readEntity({ schema: '@/photo', uuid })
+if (status === 'ready') show(entity)
+```
+
 ## A member's feedback
 
 A signed-in member can send the people who run the site what they think, or what went
