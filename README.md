@@ -807,8 +807,10 @@ function Buy({ uuid, href, words }) {
 
 - **`useStore({ entity })`** — `ready` with `store`, `{ catalog_uuid, info, offerings,
   payments_ready }`: each offering its `id`, `price` in the currency's smallest unit, the
-  resolved `currency`, `charge_kind`, the record it sells as `entry`, and `owned` for the
-  viewer. `entity` keeps only the offerings that sell that record. `none` on a site that
+  resolved `currency`, `charge_kind`, the record it sells as `entry` (`{ uuid, model_name,
+  brief }`), and `owned` for the viewer. The visitors' catalog, a site query on
+  `@uniweb/catalog`, names the same record as records do, `{ schema, entity, brief }`: its
+  `entity` is this `uuid`, its `schema` this `model_name`. `entity` keeps only the offerings that sell that record. `none` on a site that
   sells nothing — the ordinary case, so draw nothing. `absent` with no backend or nobody
   signed in, since the store is a signed-in member's to read.
 - **`offeringState(offering, store)`** — what to draw from that one read: `owned`,
