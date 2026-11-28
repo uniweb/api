@@ -67,7 +67,9 @@ const QUIET = Object.freeze({ checking: null, checkoutError: null })
  *   refresh: () => void,
  * }}
  */
-export function useStore({ entity = null } = {}) {
+export function useStore(options) {
+  // `null` is taken as no options, as `undefined` is: a destructuring default covers only the latter.
+  const { entity = null } = options ?? {}
   const client = getClient()
   const cache = client?.website?.dataStore ?? null
 

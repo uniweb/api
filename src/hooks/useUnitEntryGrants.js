@@ -25,7 +25,9 @@ const noSnapshot = () => null
  *
  * @param {{ unit: string, schema: string }} args
  */
-export function useUnitEntryGrants({ unit = null, schema = null } = {}) {
+export function useUnitEntryGrants(options) {
+  // `null` is taken as no options, as `undefined` is: a destructuring default covers only the latter.
+  const { unit = null, schema = null } = options ?? {}
   const client = getClient()
   const cache = client?.website?.dataStore ?? null
   const session = useSyncExternalStore(

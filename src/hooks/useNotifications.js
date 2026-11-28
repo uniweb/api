@@ -68,7 +68,9 @@ const NO_MORE = Object.freeze({ key: null, first: undefined, notifications: NONE
  *   refresh: () => void,
  * }}
  */
-export function useNotifications({ every = 0, list = true, onlyUnread = false } = {}) {
+export function useNotifications(options) {
+  // `null` is taken as no options, as `undefined` is: a destructuring default covers only the latter.
+  const { every = 0, list = true, onlyUnread = false } = options ?? {}
   const client = getClient()
   const cache = client?.website?.dataStore ?? null
 

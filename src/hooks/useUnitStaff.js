@@ -38,7 +38,9 @@ const noSnapshot = () => null
  *
  * @param {{ unit: string }} args - the unit's uuid
  */
-export function useUnitStaff({ unit = null } = {}) {
+export function useUnitStaff(options) {
+  // `null` is taken as no options, as `undefined` is: a destructuring default covers only the latter.
+  const { unit = null } = options ?? {}
   const client = getClient()
   const cache = client?.website?.dataStore ?? null
   const session = useSyncExternalStore(

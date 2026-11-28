@@ -36,7 +36,9 @@ const noSnapshot = () => null
  *   refresh: () => void,
  * }}
  */
-export function useMayCreate({ schemas = [] } = {}) {
+export function useMayCreate(options) {
+  // `null` is taken as no options, as `undefined` is: a destructuring default covers only the latter.
+  const { schemas = [] } = options ?? {}
   const client = getClient()
   const cache = client?.website?.dataStore ?? null
   const session = useSyncExternalStore(

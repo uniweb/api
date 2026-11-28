@@ -23,7 +23,9 @@ import { useAction } from './useAction.js'
  *   for, whose owner the storage is charged to
  * @returns {{ upload: Function, status: string, error: Error|null, response: Array|null, reset: Function }}
  */
-export function useUpload({ entity, keepFormat = false } = {}) {
+export function useUpload(options) {
+  // `null` is taken as no options, as `undefined` is: a destructuring default covers only the latter.
+  const { entity, keepFormat = false } = options ?? {}
   const client = getClient()
   const { run, status, error, response, reset } = useAction(
     useCallback(
