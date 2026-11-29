@@ -15,10 +15,12 @@ tree-shaken per import, and inert on a site that declares no backend.
 - **Every backend fact lives in `src/wire.js`, with its provenance.** A route, parameter, body key,
   response field or refusal title used anywhere else is imported from there. `MEASURED` means
   observed in a real backend's responses; a shape nobody has confirmed goes on `ASSUMPTIONS`.
-- **No module-scope state.** A page may load several foundations — a primary plus extensions — each
-  with its own copy of this package. Anything with identity or lifetime (the session, an in-flight
-  table, the section ids of a Model) lives on the one shared instance reachable through
-  `@uniweb/core`, never in a module variable.
+- **No module-scope state.** Anything with identity or lifetime (the session, an in-flight table,
+  the section ids of a Model) lives on the site's one client, kept on its `uniweb` singleton
+  (`uniweb.api`) and reached through `@uniweb/core`, never in a module variable. The singleton
+  lasts the whole visit, since a site is an SPA and every page renders on it; a host renders
+  several sites in one process, each with its own singleton, and a module's scope would be shared
+  by all of them. A site's extensions, each with its own copy of this package, adopt that client.
 - **The base is read, never constructed.** `resolveService(website, 'backend')` is the only source of
   the backend's address, and `SERVICE_NAME` is the only name this package owns — the site service
   `backend`, named for what it is; this package is named for the `/api` interface it wraps. A route literal may live
@@ -52,7 +54,7 @@ tree-shaken per import, and inert on a site that declares no backend.
   `types.js::typeName`, with the scope the foundation's build stamped (`__FOUNDATION_SCOPE__`,
   `@uniweb/build`): in full in a build that ships, as written under `uniweb dev` (null), refused
   where no Uniweb build set it [Diego, 2026-10-17]. The exported functions and the hooks call it;
-  a client method never does — the client is shared by every foundation on a page, so its methods
+  a client method never does — the client is shared by every foundation a site loads, so its methods
   may be another foundation's copy. The mock matches a name exactly and takes `@/x` in a seed, as
   `uniweb dev` sends it. A test sets the scope with `vi.stubGlobal('__FOUNDATION_SCOPE__', …)`.
   *(1.3.0 refused `@/x` everywhere, 2026-10-16.)*

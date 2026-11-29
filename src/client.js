@@ -164,7 +164,7 @@ const ANONYMOUS = Object.freeze({ status: 'anonymous', viewer: null, error: null
 const LOADING = Object.freeze({ status: 'loading', viewer: null, error: null })
 
 /**
- * The one client instance per page.
+ * The site's one client, kept on its `uniweb` singleton for the whole visit (`getClient`).
  *
  * Holds what has identity or lifetime — the session snapshot and its
  * subscribers, the in-flight table, the cache keys written for the current
@@ -277,7 +277,8 @@ function formOf(body) {
 }
 
 /**
- * The one client a page holds, shared by every foundation on it (`getClient`).
+ * The site's one client, kept on its `uniweb` singleton for the whole visit and shared by every
+ * copy of this package the site loads (`getClient`).
  *
  * ⛔ A method takes a Model's name as it is given. A foundation's own `@/x` is named in full
  * before a method is reached — by the exported function or the hook the foundation called
@@ -285,7 +286,7 @@ function formOf(body) {
  */
 export class ApiClient {
   /**
-   * @param {object} uniweb - the page's `Uniweb` singleton
+   * @param {object} uniweb - the site's `Uniweb` singleton
    * @param {object} [options]
    * @param {typeof fetch} [options.fetchFn] - a `fetch` to use instead of the
    *   global one — a test's, or a server tool's with a cookie jar
@@ -299,7 +300,7 @@ export class ApiClient {
     this._challenge = null
     this._keys = new Map()
     this._inflight = new Map()
-    // The entities this page deleted. A delete is final, so each reads as `absent` from then
+    // The entities deleted during this visit. A delete is final, so each reads as `absent` from then
     // on without asking: a screen still showing one while its list is read again (a kept
     // answer) would otherwise ask the backend for it and log the 404.
     this._gone = new Set()
@@ -307,7 +308,7 @@ export class ApiClient {
     // which section it writes into. Readability depends on the viewer, so it is
     // dropped with the viewer's other entries.
     this._schemas = new Map()
-    // One ledger per client, which is one per page — the right grain, since it is
+    // One ledger per client, which is one per site for the visit — the right grain, since it is
     // keyed by item and an item is the same item whoever is looking at it.
     this.ledger = new Ledger()
     this._session = this.enabled ? LOADING : ANONYMOUS
@@ -1604,14 +1605,15 @@ export class ApiClient {
 }
 
 // Reached only on a `@uniweb/core` older than the `api` slot, where the sealed
-// singleton refuses the assignment. Keyed by the singleton so one page still
-// gets one client per copy of this package — correct on a page with one
-// foundation, and the reason to update core on one with more.
+// singleton refuses the assignment. Keyed by the singleton so the site still
+// gets one client per copy of this package — correct for a site with one
+// foundation, and the reason to update core for one with extensions.
 const fallback = new WeakMap()
 
 /**
- * The client for this page — created on first use, parked on `uniweb.api`, and
- * adopted by every later copy of this package. Returns `null` when no runtime
+ * The site's client — created on first use, parked on its `uniweb` singleton
+ * (`uniweb.api`) for the whole visit, and adopted by every later copy of this
+ * package. Returns `null` when no runtime
  * is present, which every caller treats as "no backend".
  *
  * @returns {ApiClient|null}
@@ -1742,7 +1744,7 @@ export const archiveUnit = (args) => archiveUnitWith(required(), args)
 export const restoreUnit = (args) => restoreUnitWith(required(), args)
 // ⭐ A call that names a type names it in full HERE, in the calling foundation's copy of this
 // code — `@/x` in its own scope (`types.js`). The client a call reaches is shared by every
-// foundation on the page, so its methods take a name as given.
+// foundation the site loads, so its methods take a name as given.
 /** @see ApiClient#listAccess — on any instance, an older copy's too */
 export const listAccess = async (args) => listAccessWith(required(), withTypeName(args, 'listAccess'))
 /** @see ApiClient#listAccessCandidates — on any instance, an older copy's too */

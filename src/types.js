@@ -18,10 +18,10 @@
  * written. [Diego, 2026-10-17]
  *
  * ⛔ NAMED IN THE CALLER'S OWN COPY OF THIS CODE — the functions this package exports, and its
- * hooks — never in a method of the client. The client is one per page and shared by every
- * foundation on it (`getClient`), so its methods may be another foundation's copy of this
- * package, compiled with another scope; a function a foundation imported is compiled with its
- * own. A method takes the name it is given.
+ * hooks — never in a method of the client. The client is one per site, for the whole visit,
+ * and shared by every foundation the site loads (`getClient`), so its methods may be another
+ * foundation's copy of this package, compiled with another scope; a function a foundation
+ * imported is compiled with its own. A method takes the name it is given.
  *
  * ⛔ In 1.3.0 (2026-10-16) `@/x` was refused wherever it was handed in, and a foundation wrote its
  * scope into every call — its code tied to one scope, and its local mock seeded under it.

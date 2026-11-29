@@ -6,7 +6,7 @@
  * (`LINK` in `./wire.js`), and the page finishes the step there. No React in this
  * module; `useMailedLink` is the hook over it.
  *
- * ⭐ **Functions of a client, not methods.** The page holds one client, created by
+ * ⭐ **Functions of a client, not methods.** The site holds one client, created by
  * whichever copy of this package asked first (`getClient`), so an instance an older
  * copy created may lack an operation added since. Everything here reaches the wire
  * through `request`, which every instance has, and keeps its state on the instance.
