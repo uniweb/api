@@ -19,8 +19,8 @@
 > A read states one of `loading`, `ready`, `absent`, `forbidden`, `none` or `error`, and an action
 > one of `idle`, `working`, `done` or `error`. The SDK's
 > [README](https://github.com/uniweb/sdk#readme) is its reference. Invitations, a unit's staff and
-> entry grants, archiving a unit, and signing in through a provider are not in the SDK yet: a
-> foundation that uses them stays on this package until they are.
+> entry grants, archiving a unit, paying in the page, and signing in through a provider are not in
+> the SDK yet: a foundation that uses them stays on this package until they are.
 
 The SDK for a site's **Application Engine**, which a Uniweb site turns on as its
 `backend` service. Sign-in and the session, the site's members, the entries they create and
