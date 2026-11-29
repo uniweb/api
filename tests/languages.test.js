@@ -109,6 +109,7 @@ const seedWith = (data) => ({
           fields: {
             title: { type: 'string', localized: true },
             summary: { type: 'string', localized: true },
+            tip: { type: 'string', localized: true },
             minutes: { type: 'int' },
           },
         },
@@ -181,6 +182,29 @@ describe('an update in one language', () => {
       language: 'fr',
     })
     expect(stored(mock)).toEqual({ title: { en: 'Breathing', fr: 'Respirer lentement', '@': meta }, minutes: 5 })
+  })
+
+  it('⭐ keeps a translated field the page was shown in another language, rather than make it a translation', async () => {
+    const { client, mock } = await siteIn('fr', { title: { en: 'Breathing', fr: 'Respirer' }, summary: { en: 'Slowly' }, tip: 'Exhale', minutes: 5 })
+    const { entity } = await client.readEntity({ schema: '@acme/lesson', uuid: LESSON })
+    const item = itemOf(entity)
+    // The French page shows the English summary, which the lesson has no French for, and writes it back.
+    expect(item.data.summary).toBe('Slowly')
+    await client.updateInLanguage({
+      schema: '@acme/lesson',
+      uuid: LESSON,
+      itemId: item.id,
+      data: { ...item.data, title: 'Respirer lentement' },
+      language: 'fr',
+    })
+    expect(stored(mock)).toEqual({ title: { en: 'Breathing', fr: 'Respirer lentement' }, summary: { en: 'Slowly' }, tip: 'Exhale', minutes: 5 })
+  })
+
+  it('still sets a translation that differs from every language the item holds', async () => {
+    const { client, mock } = await siteIn('fr', { title: { en: 'Breathing' }, minutes: 5 })
+    const { entity } = await client.readEntity({ schema: '@acme/lesson', uuid: LESSON })
+    await client.updateInLanguage({ schema: '@acme/lesson', uuid: LESSON, itemId: itemOf(entity).id, data: { title: 'Respirer', minutes: 5 }, language: 'fr' })
+    expect(stored(mock).title).toEqual({ en: 'Breathing', fr: 'Respirer' })
   })
 
   it("gives a plain value the site's default language when a second is added", async () => {

@@ -135,6 +135,12 @@ export function withLanguage(value, language, next, { plain } = {}) {
  * `current` holds — or whole, when that value is already a map of languages — and a translated
  * field `data` leaves out keeps every language it has. Every other field is `data`'s, as given.
  *
+ * ⭐ A translated field `data` gives a value `current` already holds, in another language and none
+ * in `language`, or as one value for every language, is kept as `current` holds it. That value is
+ * what a read in the page's language showed where the item has none of its own (`readLanguages`),
+ * so a page that writes back the item it was shown, as `{ ...item.data, title }`, would otherwise
+ * make another language's text this language's translation.
+ *
  * @param {object|null} current - the item's data as stored, every language
  * @param {object} data - the update's data, its translated fields in `language`
  * @param {{ language: string, plain?: string, localized: Set<string> }} options
@@ -145,7 +151,12 @@ export function mergeInLanguage(current, data, { language, plain, localized }) {
   for (const key of localized) {
     if (Object.hasOwn(data, key)) {
       const next = data[key]
-      const merged = isLanguageMap(next) ? next : withLanguage(current?.[key], language, next, { plain })
+      const held = current?.[key]
+      if (!isLanguageMap(next) && next != null && heldElsewhere(held, next, language)) {
+        out[key] = held
+        continue
+      }
+      const merged = isLanguageMap(next) ? next : withLanguage(held, language, next, { plain })
       if (merged === undefined) delete out[key]
       else out[key] = merged
     } else if (current?.[key] !== undefined) {
@@ -153,6 +164,17 @@ export function mergeInLanguage(current, data, { language, plain, localized }) {
     }
   }
   return out
+}
+
+/**
+ * Whether a translated field already holds `value` where a read in `language` would have shown it:
+ * as one value for every language, or in another language when it has none in `language`.
+ */
+function heldElsewhere(field, value, language) {
+  const same = (held) => held === value || (held !== null && typeof held === 'object' && JSON.stringify(held) === JSON.stringify(value))
+  if (!isLanguageMap(field)) return field != null && same(field)
+  if (field[language] != null) return false
+  return languagesOf(field).some((tag) => same(field[tag]))
 }
 
 /**
