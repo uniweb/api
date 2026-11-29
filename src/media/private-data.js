@@ -3,10 +3,10 @@
  * from the browser, under the rule for uploaded media: a picture kept in its own format, and a video
  * no browser can encode, lose that data without being re-encoded.
  *
- * ⭐ ONE RULE, TWO COPIES. `@uniweb/build` holds the same rule for what `uniweb push` and a static
- * build prepare (`withoutPrivateMetadata` and the CLI's `blankVideoMetadata`), on Node's `Buffer`.
- * This copy works on plain bytes, so it runs in any browser, and gives the same bytes for the same
- * file: the workspace's contract tests hold the two to that.
+ * It works on plain bytes, so it runs in any browser, and drops what the list below names.
+ * `@uniweb/sdk/media`, which replaces this package, keeps only the parts that draw a picture, and is
+ * the browser copy held to `@uniweb/build`'s (what `uniweb push` and a static build prepare), byte
+ * for byte.
  *
  * - **JPEG:** drops APP1 (EXIF and XMP), APP2 other than its colour profile, APP3–APP13 (IPTC among
  *   them), APP15 and comments, and whatever trails the image (a second picture a phone appends, with
