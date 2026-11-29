@@ -1604,39 +1604,19 @@ export class ApiClient {
   }
 }
 
-// Reached only on a `@uniweb/core` older than the `api` slot, where the sealed
-// singleton refuses the assignment. Keyed by the singleton so the site still
-// gets one client per copy of this package — correct for a site with one
-// foundation, and the reason to update core for one with extensions.
-const fallback = new WeakMap()
-
 /**
  * The site's client — created on first use, parked on its `uniweb` singleton
- * (`uniweb.api`) for the whole visit, and adopted by every later copy of this
- * package. Returns `null` when no runtime
- * is present, which every caller treats as "no backend".
+ * (`uniweb.api`, the slot `@uniweb/core` declares for it) for the whole visit,
+ * and adopted by every later copy of this package. Returns `null` when no
+ * runtime is present, which every caller treats as "no backend".
  *
  * @returns {ApiClient|null}
  */
 export function getClient() {
   const uniweb = getUniweb()
   if (!uniweb) return null
-  if (uniweb.api) return uniweb.api
-  const held = fallback.get(uniweb)
-  if (held) return held
-
-  const client = new ApiClient(uniweb)
-  try {
-    uniweb.api = client
-  } catch {
-    fallback.set(uniweb, client)
-    if (typeof console !== 'undefined') {
-      console.warn(
-        '@uniweb/api: this @uniweb/core has no `api` slot; update core so one client is shared per page.',
-      )
-    }
-  }
-  return client
+  uniweb.api ??= new ApiClient(uniweb)
+  return uniweb.api
 }
 
 /**
