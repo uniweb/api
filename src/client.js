@@ -1580,11 +1580,12 @@ export class ApiClient {
   /**
    * Delete an entity. Its items cascade.
    *
-   * ⚠️ `revRefPolicy` decides what happens when another entity references this
-   * one. The route's own default refuses — which is the safe direction, and the
-   * one this package keeps by not choosing for the caller. Cached reads of the
-   * entity are dropped, and those of its Model when `schema` is given; read again,
-   * the entity is `absent` without a request, since a delete is final.
+   * The delete goes through whatever points at the entity: a reference to it held
+   * in another entity's fields then reads as its bare uuid, by default and with
+   * `revRefPolicy: 'abort'` too (measured 2026-11-29 on a site's backend, the
+   * `references` tape of `@uniweb/sdk`). `revRefPolicy` is sent as given. Cached
+   * reads of the entity are dropped, and those of its Model when `schema` is given;
+   * read again, the entity is `absent` without a request, since a delete is final.
    *
    * @param {object} args
    * @param {string} args.uuid
