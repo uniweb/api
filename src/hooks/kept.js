@@ -9,7 +9,9 @@ import { useRef } from 'react'
  * out, and read again. Until 2026-11-24 the hooks answered `loading` meanwhile, so a screen
  * gated on `loading` unmounted in the middle of an action and lost its state: a solution's
  * "Hide" did nothing after "Confirm it's you". So the hook keeps its last answer for the
- * same key until the new one lands. A different key (another viewer, another query) starts
+ * same key until the new one lands, and says it is being read again (`refreshing`): a form
+ * that loads the latest version after a conflict waits for the new answer, and the kept one
+ * gave it no sign until 2026-11-28. A different key (another viewer, another query) starts
  * from nothing, since what one read answered is not the other's.
  *
  * @param {string|null} key

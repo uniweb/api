@@ -5,7 +5,7 @@ import { hookTypeName } from '../types.js'
 
 const noSubscribe = () => () => {}
 const noSnapshot = () => null
-const DISABLED = Object.freeze({ status: 'absent', entity: null, error: null })
+const DISABLED = Object.freeze({ status: 'absent', entity: null, error: null, refreshing: false })
 
 /**
  * One entity by id — through a container the viewer holds an entitlement on,
@@ -31,12 +31,19 @@ const DISABLED = Object.freeze({ status: 'absent', entity: null, error: null })
  * `schema` is a Model's name — `@/lesson` for one of this foundation's own (named in full
  * by this foundation's copy of the package: `types.js`), any other in full.
  *
+ * Read again — the session elevated or lowered, a write changed the entity or its Model, or
+ * `refresh()` — the answer it had stays until the new one lands, never `loading`, and
+ * `refreshing` is true meanwhile. Wait for it to turn false before acting on what the backend
+ * holds now, as a form does when the member loads the latest version after a conflict.
+ *
+ * An entity this page deleted (`deleteEntity`) is `absent` from then on, without a request.
+ *
  * A translated field comes back in the page's language. An editor reads every language —
  * `languages: 'all'` — and saves one with `update(id, data, { language })` (`useEntityWriter`)
  * or `withLanguage`. The two reads are kept apart: each is its own cache entry.
  *
  * @param {{ schema: string, uuid: string, via?: string, languages?: 'all' } | null} ref - pass null to skip
- * @returns {{ status: string, entity: object|null, error: Error|null, refresh: Function }}
+ * @returns {{ status: string, entity: object|null, error: Error|null, refreshing: boolean, refresh: Function }}
  */
 export function useEntity(ref) {
   const client = getClient()
@@ -89,12 +96,12 @@ export function useEntity(ref) {
     setAttempt((n) => n + 1)
   }, [store, key])
 
-  if (wanted && refused) return { status: 'error', entity: null, error: refused, refresh }
+  if (wanted && refused) return { status: 'error', entity: null, error: refused, refreshing: false, refresh }
   if (!active) return { ...DISABLED, refresh }
-  if (entry) return { status: entry.data.status, entity: entry.data.entity, error: null, refresh }
-  if (error) return { status: 'error', entity: null, error, refresh }
-  if (kept) return { status: kept.data.status, entity: kept.data.entity, error: null, refresh }
-  return { status: 'loading', entity: null, error: null, refresh }
+  if (entry) return { status: entry.data.status, entity: entry.data.entity, error: null, refreshing: false, refresh }
+  if (error) return { status: 'error', entity: null, error, refreshing: false, refresh }
+  if (kept) return { status: kept.data.status, entity: kept.data.entity, error: null, refreshing: true, refresh }
+  return { status: 'loading', entity: null, error: null, refreshing: false, refresh }
 }
 
 export default useEntity

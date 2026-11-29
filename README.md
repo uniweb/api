@@ -347,7 +347,15 @@ handles a section id. `item.id` is what `useEntityWriter` takes to update, move 
 the item.
 
 Its `absent` covers both not-found and not-permitted, on purpose: render your paywall
-or sign-in prompt on it and never say "deleted".
+or sign-in prompt on it and never say "deleted". An entity the page itself deleted
+(`deleteEntity`) is `absent` from then on, without a request.
+
+**Read again, an answer stays.** When the session elevates or lowers, a write changes an
+entity or its Model, or `refresh()` asks, `useEntity`, `useRecords` and `useMayCreate` keep
+the answer they had until the new one lands, so a screen gated on `loading` keeps its
+state, and say so with `refreshing: true` meanwhile. Wait for it to turn false before you
+act on what the backend holds now: a form that loads the latest version after a conflict
+takes the new answer, not the one it had.
 
 **Name your foundation's own types `@/lesson`**, as `meta.js` and `queries.yml` do. A built
 foundation sends one in the scope in its name — `@acme/lesson` for a foundation named

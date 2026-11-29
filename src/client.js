@@ -299,6 +299,10 @@ export class ApiClient {
     this._challenge = null
     this._keys = new Map()
     this._inflight = new Map()
+    // The entities this page deleted. A delete is final, so each reads as `absent` from then
+    // on without asking: a screen still showing one while its list is read again (a kept
+    // answer) would otherwise ask the backend for it and log the 404.
+    this._gone = new Set()
     // A Model's sections by name, per Model — what an item create needs to say
     // which section it writes into. Readability depends on the viewer, so it is
     // dropped with the viewer's other entries.
@@ -994,6 +998,7 @@ export class ApiClient {
   async readEntity({ schema, uuid, via, languages, signal } = {}) {
     if (!uuid) throw ApiError.invalid('No Entity', 'readEntity needs a uuid')
     if (!schema) throw ApiError.invalid('No Model', 'readEntity needs a schema — the backend reads an entity by its Model')
+    if (this._gone.has(uuid)) return { status: 'absent', entity: null }
     const inOne = readsEveryLanguage(languages, 'readEntity') ? null : this._localeQuery()
     const mark = this.ledger.mark()
     try {
@@ -1566,6 +1571,7 @@ export class ApiClient {
       created = uuid != null && err?.status === 409 ? await madeAlready(this, schema, uuid, signal) : null
       if (!created) throw err
     }
+    this._gone.delete(created?.uuid ?? uuid)
     this.invalidate((spec) => spec?.schema === schema)
     return created
   }
@@ -1576,7 +1582,8 @@ export class ApiClient {
    * ⚠️ `revRefPolicy` decides what happens when another entity references this
    * one. The route's own default refuses — which is the safe direction, and the
    * one this package keeps by not choosing for the caller. Cached reads of the
-   * entity are dropped, and those of its Model when `schema` is given.
+   * entity are dropped, and those of its Model when `schema` is given; read again,
+   * the entity is `absent` without a request, since a delete is final.
    *
    * @param {object} args
    * @param {string} args.uuid
@@ -1590,6 +1597,7 @@ export class ApiClient {
       query: { [PARAM.revRefPolicy]: revRefPolicy },
       signal,
     })
+    this._gone.add(uuid)
     this.invalidate((spec) => spec?.uuid === uuid || (schema != null && spec?.schema === schema))
     return answer
   }

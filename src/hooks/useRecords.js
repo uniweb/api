@@ -6,7 +6,7 @@ import { hookTypeName } from '../types.js'
 const noSubscribe = () => () => {}
 const noSnapshot = () => null
 const NONE = Object.freeze([])
-const DISABLED = Object.freeze({ status: 'absent', records: NONE, matched: 0, hasMore: false, error: null })
+const DISABLED = Object.freeze({ status: 'absent', records: NONE, matched: 0, hasMore: false, error: null, refreshing: false })
 
 /**
  * The entities of a Model the viewer may see.
@@ -42,14 +42,16 @@ const DISABLED = Object.freeze({ status: 'absent', records: NONE, matched: 0, ha
  * operator's, every member's. `scope: 'mine'` is only the viewer's own.
  *
  * Cached under a key scoped to the viewer, so a sign-in re-reads the list for who
- * is now looking, and a write through `useEntityWriter` drops it.
+ * is now looking, and a write through `useEntityWriter` drops it. Read again — the session
+ * elevated or lowered, a write changed the Model, or `refresh()` — the list it had stays until
+ * the new one lands, never `loading`, and `refreshing` is true meanwhile.
  *
  * `schema` is a Model's name — `@/session` for one of this foundation's own (named in full
  * by this foundation's copy of the package: `types.js`), any other in full.
  *
  * @param {{ schema: string, scope?: 'accessible'|'mine'|'all', limit?: number, offset?: number, all?: boolean } | null} query
  *   pass null to skip
- * @returns {{ status: string, records: object[], matched: number, hasMore: boolean, error: Error|null, refresh: Function }}
+ * @returns {{ status: string, records: object[], matched: number, hasMore: boolean, error: Error|null, refreshing: boolean, refresh: Function }}
  */
 export function useRecords(query) {
   const client = getClient()
@@ -111,12 +113,12 @@ export function useRecords(query) {
     setAttempt((n) => n + 1)
   }, [store, key])
 
-  if (wanted && refused) return { status: 'error', records: NONE, matched: 0, hasMore: false, error: refused, refresh }
+  if (wanted && refused) return { status: 'error', records: NONE, matched: 0, hasMore: false, error: refused, refreshing: false, refresh }
   if (!active) return { ...DISABLED, refresh }
-  if (entry) return { status: 'ready', ...entry.data, error: null, refresh }
-  if (error) return { status: 'error', records: NONE, matched: 0, hasMore: false, error, refresh }
-  if (kept) return { status: 'ready', ...kept.data, error: null, refresh }
-  return { status: 'loading', records: NONE, matched: 0, hasMore: false, error: null, refresh }
+  if (entry) return { status: 'ready', ...entry.data, error: null, refreshing: false, refresh }
+  if (error) return { status: 'error', records: NONE, matched: 0, hasMore: false, error, refreshing: false, refresh }
+  if (kept) return { status: 'ready', ...kept.data, error: null, refreshing: true, refresh }
+  return { status: 'loading', records: NONE, matched: 0, hasMore: false, error: null, refreshing: false, refresh }
 }
 
 export default useRecords

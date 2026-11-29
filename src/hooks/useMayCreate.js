@@ -24,7 +24,8 @@ const noSnapshot = () => null
  *   nothing; `'loading'`, `'ready'`, `'error'`.
  * - Read again by itself after the session elevates, lowers, or its elevation runs out — and
  *   by `refresh()`, after a create is refused — keeping its last answer, never `loading`,
- *   until the new one lands. A hint, not a guard: the create still decides.
+ *   until the new one lands, with `refreshing` true meanwhile. A hint, not a guard: the
+ *   create still decides.
  *
  * On an entry, ask what the viewer may do to it with `mayDo(entry, 'edit')`.
  *
@@ -94,6 +95,7 @@ export function useMayCreate(options) {
   }, [client, key, entry, attempt])
 
   const answers = entry?.data ?? (error ? null : kept?.data) ?? null
+  const refreshing = Boolean(active && !entry && !error && kept)
   const may = useMemo(
     () => (answers ? Object.fromEntries(named.map((n) => [n.given, answers[n.schema] ?? null])) : NONE),
     [answers, named],
@@ -113,7 +115,7 @@ export function useMayCreate(options) {
   else if (error) status = 'error'
   else status = 'loading'
 
-  return { status, may, error: refused ?? (status === 'error' ? error : null), refresh }
+  return { status, may, error: refused ?? (status === 'error' ? error : null), refreshing, refresh }
 }
 
 export default useMayCreate

@@ -187,12 +187,15 @@ describe('useMayCreate', () => {
     const { client } = stack()
     await as(client, 'owner')
     const seen = []
+    const flagged = []
     const { result } = renderHook(() => {
       const r = useMayCreate({ schemas: ['@/vehicle'] })
       seen.push(r.status)
+      flagged.push(r.refreshing)
       return r
     })
     await waitFor(() => expect(result.current.status).toBe('ready'))
+    expect(result.current.refreshing).toBe(false)
     const from = seen.length
     const sessions = []
     const stop = client.subscribe(() => sessions.push(client.session.status))
@@ -202,6 +205,9 @@ describe('useMayCreate', () => {
     expect(sessions.filter((s) => s !== 'authenticated')).toEqual([])
     await waitFor(() => expect(result.current.may).toEqual({ '@/vehicle': 'now' }))
     expect(seen.slice(from)).not.toContain('loading')
+    // …and says it is being read again meanwhile, then that the new answer is in.
+    expect(flagged.slice(from)).toContain(true)
+    expect(result.current.refreshing).toBe(false)
   })
 
   it('starts from nothing for another viewer: what one was answered is not the other\'s', async () => {
