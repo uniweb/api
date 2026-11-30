@@ -13,12 +13,20 @@
 > | `ApiError`, its reason in `error.extensions.reason` | `UniwebError`, its reason in `error.reason` |
 > | `getClient().request(…)` | `request(…)` |
 > | `probeSession`, `mailedLink` | `readSession`, `readMailedLink` |
+> | the viewer, the account flattened into it: `viewer.username`, `viewer.handle`, `viewer.uuid`, `viewer.display_name`, `viewer.roles`, `viewer.adminApp` | the engine's answer as it sends it: `viewer.account.username`, `viewer.account.handle`, … ; the Admin link is `useSession().adminHref` |
+> | `rolesInFull` | `elevated`, from `useElevation`; for one entry, `mayDo(entry, …)` |
+> | `useStore`'s `checkout` and `checking` | `buy` and `working` |
+> | `useEntitlements`' `cancelSubscription` and `resumeSubscription` | `cancel` and `resume` |
+> | `useEmailSignIn`'s `request` and `confirm` | `requestCode` and `confirmCode` |
+> | `listChoices`' `nextCursor` | `next` |
 > | `COUPON_CAUSE`, and the reasons in `./wire` | `COUPON_REASON`, `ACCOUNT_REASON` and `STORE_REASON`, from the root |
 > | the mock: `@uniweb/api/mock`, `uniweb-api-mock` | none: a foundation is tested against an engine, such as the Docker Developer Edition on your machine ([Testing a Web App Locally](https://github.com/uniweb/docs/blob/main/web-apps/testing-locally.md)) |
 >
 > A read states one of `loading`, `ready`, `absent`, `forbidden`, `none` or `error`, and an action
 > one of `idle`, `working`, `done` or `error`. The SDK's
-> [README](https://github.com/uniweb/sdk#readme) is its reference.
+> [README](https://github.com/uniweb/sdk#readme) is its reference. A dependent list's choices, read under the item chosen in another
+> field (`useChoices({ …, parent })`), are not in the SDK yet: a foundation that uses them stays on
+> this package until they are.
 
 The SDK for a site's **Application Engine**, which a Uniweb site turns on as its
 `backend` service. Sign-in and the session, the site's members, the entries they create and
