@@ -14,11 +14,13 @@
 > | `getClient().request(…)` | `request(…)` |
 > | `probeSession`, `mailedLink` | `readSession`, `readMailedLink` |
 > | the viewer, the account flattened into it: `viewer.username`, `viewer.handle`, `viewer.uuid`, `viewer.display_name`, `viewer.roles`, `viewer.adminApp` | the engine's answer as it sends it: `viewer.account.username`, `viewer.account.handle`, … ; the Admin link is `useSession().adminHref` |
-> | `rolesInFull` | `elevated`, from `useElevation`; for one entry, `mayDo(entry, …)` |
-> | `useStore`'s `checkout` and `checking` | `buy` and `working` |
+> | `rolesInFull` | `elevated`, from `useElevation`, true also for a session asked for no confirmation; for one entry, `mayDo(entry, …)` |
+> | `useStore`'s `checkout`, `checking` and `checkoutError` | `buy`, `working` and `actionError` |
+> | `useAccess`' and `useNotifications`' `workError`; `useInvitations`' `answering` and `answerError` | `working` and `actionError` |
 > | `useEntitlements`' `cancelSubscription` and `resumeSubscription` | `cancel` and `resume` |
 > | `useEmailSignIn`'s `request` and `confirm` | `requestCode` and `confirmCode` |
-> | `listChoices`' `nextCursor` | `next` |
+> | `listChoices`' and `useChoices`' `nextCursor` | `next` |
+> | `useMailedLink` finishes a mailed sign-in link as the page loads | it waits for the person's click, `confirm()`, since whatever opens a link first, a mail scanner included, would spend it |
 > | `COUPON_CAUSE`, and the reasons in `./wire` | `COUPON_REASON`, `ACCOUNT_REASON` and `STORE_REASON`, from the root |
 > | the mock: `@uniweb/api/mock`, `uniweb-api-mock` | none: a foundation is tested against an engine, such as the Docker Developer Edition on your machine ([Testing a Web App Locally](https://github.com/uniweb/docs/blob/main/web-apps/testing-locally.md)) |
 >
