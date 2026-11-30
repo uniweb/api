@@ -20,6 +20,12 @@
 > | `useEntitlements`' `cancelSubscription` and `resumeSubscription` | `cancel` and `resume` |
 > | `useEmailSignIn`'s `request` and `confirm` | `requestCode` and `confirmCode` |
 > | `listChoices`' and `useChoices`' `nextCursor` | `next` |
+> | `useSignIn`'s `canSignIn`, `useSignUp`'s `canSignUp` | `useSession().canSignIn` |
+> | `useDefinition(schema)`, answering `definition` | `useDefinition({ schema })`, answering `model` and `sections` |
+> | `useEntityWriter`'s `conflict` and `enabled`, and `getClient().enabled` | `writer.error?.kind === 'conflict'`, and `isBackendEnabled()` from `@uniweb/kit` |
+> | an action's status `submitting`, `saving` or `success` | `working` or `done`, in every hook that acts |
+> | `useMailedLink`'s reset `confirm({ new_password })`, and `dismiss()` | `confirm(password)`, and `forgetMailedLink()` with the page's own state |
+> | `writeItems` ops naming an item by `item_id` | ops naming it by `item`; a create's `section` is its name, as before |
 > | `useMailedLink` finishes a mailed sign-in link as the page loads | it waits for the person's click, `confirm()`, since whatever opens a link first, a mail scanner included, would spend it |
 > | `COUPON_CAUSE`, and the reasons in `./wire` | `COUPON_REASON`, `ACCOUNT_REASON` and `STORE_REASON`, from the root |
 > | the mock: `@uniweb/api/mock`, `uniweb-api-mock` | none: a foundation is tested against an engine, such as the Docker Developer Edition on your machine ([Testing a Web App Locally](https://github.com/uniweb/docs/blob/main/web-apps/testing-locally.md)) |
